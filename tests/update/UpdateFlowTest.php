@@ -175,6 +175,31 @@ test('page: 3.x → 3.x のアップデートが完了し、カスタマイズ�
     assertNoFile('update.lock');
 });
 
+test('page: 更新前の themes/.htaccess は新パッケージに無くても引き継ぐ', function () {
+    makeCurrentSite();
+    put('themes/.htaccess', 'CUSTOM-THEMES-HT');
+    $html = acms_update_page(updateContext('3.0.5', array('mytheme'), makePackage()));
+    assertContains('アップデート処理の実行を完了しました', $html);
+    assertSame('CUSTOM-THEMES-HT', file_get_contents('themes/.htaccess'));
+});
+test('page: 新パッケージに themes/htaccess.txt があっても、更新前の themes/.htaccess を優先して残骸は消す', function () {
+    makeCurrentSite();
+    put('themes/.htaccess', 'CUSTOM-THEMES-HT');
+    $pkg = makePackage();
+    $zip = new ZipArchive();
+    $zip->open(testDir() . '/fixtures/_dist.zip');
+    $zip->addFromString('acms3.2.40_update2x/ablogcms/themes/htaccess.txt', 'NEW-THEMES-HT');
+    $zip->close();
+    acms_update_page(updateContext('3.0.5', array('mytheme'), $pkg));
+    assertSame('CUSTOM-THEMES-HT', file_get_contents('themes/.htaccess'));
+    assertNoFile('themes/htaccess.txt');
+});
+test('page: 更新前に themes/.htaccess が無ければ作らない', function () {
+    makeCurrentSite();
+    acms_update_page(updateContext('3.0.5', array('mytheme'), makePackage()));
+    assertNoFile('themes/.htaccess');
+});
+
 test('page: 2.x からはライセンスを開発版へ差し替え、案内を出す', function () {
     makeCurrentSite(2);
     $html = acms_update_page(updateContext('2.10.65', array('mytheme'), makePackage()));

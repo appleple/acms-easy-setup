@@ -540,6 +540,13 @@ function acms_restore_customizations($backupDir, $ablogcmsVersion, array $themes
     dir_shori("copy", $backupDir . "/themes/" . $themeName, "./themes/" . $themeName);
   }
 
+  // themes/.htaccess を戻す。
+  // Why not: 新パッケージ同梱の themes/htaccess.txt に任せない。更新用パッケージには themes/ 直下の
+  // ファイルが入らず、入っていても標準の内容へ戻るだけで、制作者が足した設定が消えてしまう。
+  if (is_file($backupDir . "/themes/.htaccess")) {
+    copy($backupDir . "/themes/.htaccess", "./themes/.htaccess");
+  }
+
   // /php/ACMS/User を戻す
   rename("./php/ACMS/User", "./php/ACMS/User_" . $ablogcmsVersion);
   dir_shori("copy", $backupDir . "/php/ACMS/User", "./php/ACMS/User");
